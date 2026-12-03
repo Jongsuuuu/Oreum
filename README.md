@@ -1,18 +1,6 @@
-# ⚡ Oreum
+# Oreum
 
 > **제주 SMP 저가 구간 × EV 배터리 방전 시점 교차 예측 파이프라인**
-
-![Python](https://img.shields.io/badge/Python-3.12-3776AB?style=for-the-badge&logo=python&logoColor=white)
-![PyTorch](https://img.shields.io/badge/PyTorch-2.10-EE4C2C?style=for-the-badge&logo=pytorch&logoColor=white)
-![pytorch-forecasting](https://img.shields.io/badge/pytorch--forecasting-1.7.0-EE4C2C?style=for-the-badge)
-![XGBoost](https://img.shields.io/badge/XGBoost-3.2.0-337AB7?style=for-the-badge)
-![LightGBM](https://img.shields.io/badge/LightGBM-4.6.0-02569B?style=for-the-badge)
-![Optuna](https://img.shields.io/badge/Optuna-4.8.0-4A90D9?style=for-the-badge)
-![SHAP](https://img.shields.io/badge/SHAP-0.51.0-FF6B6B?style=for-the-badge)
-
-> 📸 **캡처 안내 (작업이 끝나면 이 상자를 지워 주세요)**
->
-> 이 README에는 📸 상자가 7개 있습니다. 상자마다 캡처할 위치, 범위, 저장할 파일 이름이 적혀 있습니다. 캡처한 이미지를 `images/` 폴더에 저장한 뒤 상자를 지우고, 바로 아래 줄의 `<!--`와 `-->`를 지우면 이미지가 표시됩니다.
 
 ---
 
