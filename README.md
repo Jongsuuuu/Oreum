@@ -16,13 +16,13 @@ OREUM은 제주의 시간별 전력수요와 전력시장 가격(SMP)을 24시�
 
 ### 코드와 데이터 · 결과의 위치
 
-저장소에는 노트북과 패키지 목록(`oreum/` 폴더)만 있고, 데이터와 실행 결과는 용량 때문에 [Release v1.0](https://github.com/Jongsuuuu/Oreum_/releases/tag/v1.0)에 압축 파일로 올렸습니다. 이 README에서 `data/…`, `outputs/main/…`으로 적은 경로는 릴리스 압축 파일 안의 경로입니다.
+저장소에는 노트북과 패키지 목록(`oreum/` 폴더)만 있고, 데이터와 실행 결과는 용량 때문에 [Release v1.0](https://github.com/Jongsuuuu/Oreum/releases/tag/v1.0)에 압축 파일로 올렸습니다. 이 README에서 `data/…`, `outputs/main/…`으로 적은 경로는 릴리스 압축 파일 안의 경로입니다.
 
 | 릴리스 파일 | 내용 | 풀었을 때 |
 |---|---|---|
-| [`oreum.zip`](https://github.com/Jongsuuuu/Oreum_/releases/download/v1.0/oreum.zip) | 프로젝트 전체 — 노트북, 데이터, 실행 결과 | `oreum/` |
-| [`data.zip`](https://github.com/Jongsuuuu/Oreum_/releases/download/v1.0/data.zip) | 학습 데이터 (Model A · B 시간별 데이터, Model C 합성 데이터) | `data/` |
-| [`outputs.zip`](https://github.com/Jongsuuuu/Oreum_/releases/download/v1.0/outputs.zip) | 실행 이름 `main`의 전체 결과 — 체크포인트, 예측, 지표, 모니터링 기록, 그림, 보고서 | `outputs/main/` |
+| [`oreum.zip`](https://github.com/Jongsuuuu/Oreum/releases/download/v1.0/oreum.zip) | 프로젝트 전체 — 노트북, 데이터, 실행 결과 | `oreum/` |
+| [`data.zip`](https://github.com/Jongsuuuu/Oreum/releases/download/v1.0/data.zip) | 학습 데이터 (Model A · B 시간별 데이터, Model C 합성 데이터) | `data/` |
+| [`outputs.zip`](https://github.com/Jongsuuuu/Oreum/releases/download/v1.0/outputs.zip) | 실행 이름 `main`의 전체 결과 — 체크포인트, 예측, 지표, 모니터링 기록, 그림, 보고서 | `outputs/main/` |
 
 전체가 필요하면 `oreum.zip` 하나만, 저장소를 clone한 뒤 데이터나 결과만 필요하면 `data.zip` · `outputs.zip`만 받으면 됩니다.
 
@@ -78,7 +78,7 @@ OREUM은 제주의 시간별 전력수요와 전력시장 가격(SMP)을 24시�
 
 ## 2. 기존 프로젝트 대비 개선 사항
 
-기존 저장소([Jongsuuuu/Oreum](https://github.com/Jongsuuuu/Oreum))는 같은 문제를 TFT 두 개와 스태킹 회귀로 풀었습니다. 기존 README에는 Model A·B의 지표가 마지막 24시간 한 구간에서 산출되었고 그 구간이 체크포인트 선택에도 쓰였다는 점, Model B가 `predicted_demand` 등 수요 연결 변수를 0으로 둔 채 학습되었다는 점, 기상 입력이 관측값이었다는 점이 한계로 정리되어 있습니다. 개선 프로젝트는 이 한계를 출발점으로 검증 설계와 모델 연결 방식을 다시 만들었습니다.
+기존 프로젝트는 같은 문제를 TFT 두 개와 스태킹 회귀로 풀었습니다. 기존 README에는 Model A·B의 지표가 마지막 24시간 한 구간에서 산출되었고 그 구간이 체크포인트 선택에도 쓰였다는 점, Model B가 `predicted_demand` 등 수요 연결 변수를 0으로 둔 채 학습되었다는 점, 기상 입력이 관측값이었다는 점이 한계로 정리되어 있습니다. 개선 프로젝트는 이 한계를 출발점으로 검증 설계와 모델 연결 방식을 다시 만들었습니다.
 
 | 구분 | 기존 프로젝트 (기존 README 기준) | 개선 프로젝트 | 개선 목적 |
 |---|---|---|---|
@@ -154,7 +154,7 @@ Model B에 들어가는 수요 예측은 **구간 감시로 보정하기 전의 
 
 <img width="700" alt="training_validation_pipeline" src="https://github.com/user-attachments/assets/5e0f779e-6495-452d-9189-20c55504d821" />
 
-- **Model A**: 첫 120일을 최소 학습 기간으로 두고, 이후를 60일 블록 9개로 나눠 블록마다 모델을 새로 학습했습니다. 각 블록의 모델은 블록 직전 14일로 조기 종료하고 블록 전체를 예측합니다. 이렇게 얻은 **OOF(Out-of-Fold) 예측**은 학습에 쓰이지 않은 시점의 예측이므로 B의 입력으로 쓸 수 있습니다.
+- **Model A**: 첫 120일을 최소 학습 기간으로 두고, 이후를 60일 단위 블록 9개(마지막 블록은 41일)로 나눠 블록마다 모델을 새로 학습했습니다. 각 블록의 모델은 블록 직전 14일로 조기 종료하고 블록 전체를 예측합니다. 이렇게 얻은 **OOF(Out-of-Fold) 예측**은 학습에 쓰이지 않은 시점의 예측이므로 B의 입력으로 쓸 수 있습니다.
 - **Model B**: A OOF 예측이 존재하는 2024-09-29부터 학습합니다. 여름·가을·겨울 세 계절의 28일 창으로 백테스트를 수행했습니다.
 - **최종 모델과 테스트**: A·B 모두 2026-02-17까지 학습, 2026-02-18 ~ 03-03을 조기 종료용 검증으로, 2026-03-04 ~ 03-31을 홀드아웃 테스트로 사용했습니다.
 - **Model C**: 시간이 아닌 **차량 ID 기준**으로 학습 390대 · 검증 90대 · 테스트 120대로 나눴습니다. 같은 차량의 주행 구간이 학습과 평가에 동시에 들어가지 않습니다.
@@ -237,7 +237,7 @@ Model B에 들어가는 수요 예측은 **구간 감시로 보정하기 전의 
 - **점 예측 보정 — 경보 구간에만 적용합니다.** 큰 편향이 있으면 그날 그 구간의 분위수 전체를 편향만큼 이동합니다. 이동 후에도 최근 7일 성과가 기준선보다 나쁘면 기준선과 혼합합니다. 이때 모델 비중은 `기준선 MAE ÷ (보정 후 모델 MAE + 기준선 MAE)`로, 최근에 더 정확했던 쪽에 비중을 더 줍니다.
 - **예측구간 재보정 — 정상·주의·경보 모두에 적용합니다.** 최근 잔차의 80% 분위수로 필요한 표준편차를 구하고, 현재 P10~P90 폭이 그보다 좁을 때만 넓힙니다. 실행 기록에서 점 예측 보정은 경보 판정에서만 발생했고, 구간 재보정은 정상 811건 · 주의 320건 · 경보 678건에서 발생했습니다.
 
-**경보 안내.** 연속된 경보를 하나의 경보 구간으로 묶어 지속 기간과 해소일을 기록하고, 해당 모델의 학습 기간 대비 크게 달라진 입력 변수(학습 범위 밖 비율, 평균 이동 σ)와 후속 점검 항목을 붙입니다. 전체 131개 경보 구간은 [릴리스](https://github.com/Jongsuuuu/Oreum_/releases/tag/v1.0)의 `outputs.zip` 안 `outputs/main/monitoring/alerts.md`에 있습니다. 아래는 원본 출력의 일부입니다.
+**경보 안내.** 연속된 경보를 하나의 경보 구간으로 묶어 지속 기간과 해소일을 기록하고, 해당 모델의 학습 기간 대비 크게 달라진 입력 변수(학습 범위 밖 비율, 평균 이동 σ)와 후속 점검 항목을 붙입니다. 전체 131개 경보 구간은 [릴리스](https://github.com/Jongsuuuu/Oreum/releases/tag/v1.0)의 `outputs.zip` 안 `outputs/main/monitoring/alerts.md`에 있습니다. 아래는 원본 출력의 일부입니다.
 
 ```text
 🚨 [SMP(B)] 2026-03-07 ~ 2026-03-31 (25일) · 새벽(00~06시) · 경보 지표: 정확도·편향
@@ -331,8 +331,8 @@ SMP는 0 근처와 음수 값이 있어 MAPE가 불안정합니다. Model B는 M
 |---|---:|---:|---:|---:|---:|
 | TFT 파이프라인(A 예측 + 예보 기상) · 감시 후 | **15.07** | **27.64** | **14.32%** | 26.06% | 87.35% |
 | TFT 파이프라인 · 감시 전 | 16.37 | 28.49 | 15.56% | 26.96% | 76.93% |
-| naive24 | 15.85 | 30.62 | 15.07% | **22.82%** | — |
-| naive168 | 15.37 | 30.02 | 14.60% | 22.56% | — |
+| naive24 | 15.85 | 30.62 | 15.07% | 22.82% | — |
+| naive168 | 15.37 | 30.02 | 14.60% | **22.56%** | — |
 
 *단위: MAE·RMSE 원/kWh.*
 
@@ -517,7 +517,6 @@ CQR 보정 후 80% 예측구간의 실제 포함률은 81.2%였습니다.
 저장소 (GitHub)
 .
 ├── README.md
-├── images/                             # README용 그림
 └── oreum/
     ├── requirements.txt                # Colab 기본 패키지 외 추가 설치 목록
     ├── modeling/
@@ -559,7 +558,7 @@ outputs/main/
 └── logs/                               # 학습 곡선 CSV, run_log.txt
 ```
 
-`oreum.zip`을 풀면 위 세 구조가 `oreum/` 폴더 하나에 합쳐진 형태(`oreum/modeling`, `oreum/prepro`, `oreum/data`, `oreum/outputs`, `oreum/requirements.txt`)가 됩니다. README와 `images/`는 들어 있지 않습니다.
+`oreum.zip`을 풀면 위 세 구조가 `oreum/` 폴더 하나에 합쳐진 형태(`oreum/modeling`, `oreum/prepro`, `oreum/data`, `oreum/outputs`, `oreum/requirements.txt`)가 됩니다. 
 
 ---
 
@@ -588,7 +587,7 @@ MyDrive/oreum/
 from google.colab import drive
 drive.mount('/content/drive')
 
-!wget -q https://github.com/Jongsuuuu/Oreum_/releases/download/v1.0/oreum.zip -O /content/oreum.zip
+!wget -q https://github.com/Jongsuuuu/Oreum/releases/download/v1.0/oreum.zip -O /content/oreum.zip
 !unzip -q /content/oreum.zip -d /content/drive/MyDrive/
 ```
 
@@ -669,4 +668,4 @@ daily_recommendation('2026-03-31', fleet)   # outputs/main/scenarios/daily_20260
 
 ---
 
-<sub>세부 지표 전체는 [릴리스](https://github.com/Jongsuuuu/Oreum_/releases/tag/v1.0)의 `outputs.zip` 안 `outputs/main/REPORT.md`에서 확인할 수 있습니다. 라이선스는 아직 지정되지 않았습니다.</sub>
+<sub>세부 지표 전체는 [릴리스](https://github.com/Jongsuuuu/Oreum/releases/tag/v1.0)의 `outputs.zip` 안 `outputs/main/REPORT.md`에서 확인할 수 있습니다. 라이선스는 아직 지정되지 않았습니다.</sub>
