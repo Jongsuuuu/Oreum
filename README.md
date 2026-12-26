@@ -1,7 +1,5 @@
 # <mark>OREUM</mark>
 
-📌
-
 **제주 전력수요 · SMP 확률 예측과 전기차 배터리 시뮬레이션을 결합한 충전 시점 추천 파이프라인**
 
 OREUM은 제주의 시간별 전력수요와 전력시장 가격(SMP)을 24시간 앞까지 분위수로 예측하고, 전기차의 배터리 잔량(SoC) 변화를 확률적으로 시뮬레이션해 "언제 충전하는 것이 유리한가"를 판단하는 프로젝트입니다. 세 개의 예측 모델과 규칙 기반 의사결정 엔진을 연결했으며, 평균 지표에 가려진 시간대별 성능 저하를 매일 점검하고 보정하는 구간별 모니터링을 추가했습니다.
@@ -28,7 +26,7 @@ OREUM은 제주의 시간별 전력수요와 전력시장 가격(SMP)을 24시�
 
 전체가 필요하면 `oreum.zip` 하나만, 저장소를 clone한 뒤 데이터나 결과만 필요하면 `data.zip` · `outputs.zip`만 받으면 됩니다.
 
-![OREUM 전체 시스템 아키텍처](images/system_architecture.png)
+<img width="700" alt="system_architecture" src="https://github.com/user-attachments/assets/9930cee1-bc77-4309-a10c-b998740d8f70" />
 
 ---
 
@@ -154,7 +152,7 @@ Model B에 들어가는 수요 예측은 **구간 감시로 보정하기 전의 
 
 ### 학습 · 검증 · 테스트 분할
 
-![Model A·B 시간 순서 분할과 Model C 차량 단위 분할](images/training_validation_pipeline.png)
+<img width="700" alt="training_validation_pipeline" src="https://github.com/user-attachments/assets/5e0f779e-6495-452d-9189-20c55504d821" />
 
 - **Model A**: 첫 120일을 최소 학습 기간으로 두고, 이후를 60일 블록 9개로 나눠 블록마다 모델을 새로 학습했습니다. 각 블록의 모델은 블록 직전 14일로 조기 종료하고 블록 전체를 예측합니다. 이렇게 얻은 **OOF(Out-of-Fold) 예측**은 학습에 쓰이지 않은 시점의 예측이므로 B의 입력으로 쓸 수 있습니다.
 - **Model B**: A OOF 예측이 존재하는 2024-09-29부터 학습합니다. 여름·가을·겨울 세 계절의 28일 창으로 백테스트를 수행했습니다.
@@ -216,13 +214,13 @@ Model B에 들어가는 수요 예측은 **구간 감시로 보정하기 전의 
 
 감시를 적용하기 전에도 Model A의 walk-forward OOF 전체 MAE는 기준선보다 30.7% 낮았습니다. 하지만 블록과 시간대로 나눠 보면 2024년 10~11월 새벽·저녁처럼 모델 오차가 기준선의 약 3배에 이르는 구간이 있었습니다(아래 왼쪽 히트맵의 빨간 칸). 이 시기는 학습 데이터가 여름·초가을뿐이던 초기 블록이어서, 처음 겪는 쌀쌀한 기온과 생산지수 수준이 학습 범위를 벗어났습니다. 전체 평균은 이런 구간을 드러내지 않습니다.
 
-![월×시간대 기준선 대비 개선율(감시 전·후)과 일별 감시 판정](images/15_segment_monitor.png)
+<img width="700" alt="15_segment_monitor" src="https://github.com/user-attachments/assets/138892ed-179a-4ce5-bbb6-9bef9c083472" />
 
 *원본 실행 결과 `outputs/main/figures/15_segment_monitor.png`. 왼쪽 두 히트맵은 OOF와 테스트 예측을 월×시간대로 나눈 기준선 대비 개선율(%)이며, 빨간색은 전날 같은 시각보다 나쁜 칸입니다. 오른쪽은 일별 판정(빨강 경보 · 주황 주의 · 연두 정상)입니다.*
 
 ### 동작 방식
 
-![구간별 성능 모니터링과 조건부 보정 흐름](images/segment_monitoring_flow.png)
+<img width="700" alt="segment_monitoring_flow" src="https://github.com/user-attachments/assets/42040b5c-d917-4cac-81e0-32e9022af3c3" />
 
 매일 00시 예측을 내기 직전, 하루를 새벽(0–6시) · 오전(6–12시) · 오후(12–18시) · 저녁(18–24시) 네 구간으로 나눠 구간마다 판단합니다.
 
@@ -263,7 +261,7 @@ Model B에 들어가는 수요 예측은 **구간 감시로 보정하기 전의 
 
 ## 7. 충전 의사결정 시스템
 
-![충전 의사결정 엔진의 판단 순서](images/charging_decision_flow.png)
+<img width="700" alt="charging_decision_flow" src="https://github.com/user-attachments/assets/1f1e1444-3e22-4a60-a7a8-b833e6bf2373" />
 
 ### 판단 순서
 
@@ -323,7 +321,7 @@ SMP는 0 근처와 음수 값이 있어 MAPE가 불안정합니다. Model B는 M
 - OOF 계절별 MAE(감시 후)는 여름 20.30 · 가을 21.10 · 봄 25.86 · 겨울 26.92 MW로, 모든 계절에서 naive24(31.45 · 29.39 · 42.55 · 48.59)보다 낮았습니다.
 - 여름 피크(OOF 6~8월 수요 상위 5%, 111시간) MAE는 18.33 MW로 naive24의 30.71보다 낮고 P90이 실제 피크의 90.1%를 덮었습니다. 반면 3월 테스트의 상위 5% 시간(34시간)은 88.2%를 낮게 예측했고 하루 최대 수요를 평균 12.4 MW 과소예측했습니다.
 
-![Model A·B 테스트 28일 예측과 저가 확률](images/10_test_timeseries_A_B.png)
+<img width="700" alt="10_test_timeseries_A_B" src="https://github.com/user-attachments/assets/6fbf5b04-6cc1-4838-bf4b-df6146c7f794" />
 
 *원본 실행 결과 `outputs/main/figures/10_test_timeseries_A_B.png`. 위부터 전력수요, SMP 예측(P10~P90 음영, 점선은 저가 기준 80원), 결합 저가 확률과 실제 저가 시간(빨간 표시).*
 
@@ -377,7 +375,7 @@ CQR 보정 후 80% 예측구간의 실제 포함률은 81.2%였습니다.
 | SoC 10% 도달 시각 (48시간 내 도달한 147개) | MAE | 6.71시간 | 8.48시간 |
 | | 80% 구간 포함률 (240개 전체) | 80.8% | — |
 
-![Model C 평가: 전비 예측, 기온별 전비, 도달 시각, 방전 확률 보정](images/20_model_c_eval.png)
+<img width="700" alt="20_model_c_eval" src="https://github.com/user-attachments/assets/de92f1f9-dd99-4ea1-bb9c-1a0f131608c7" />
 
 *원본 실행 결과 `outputs/main/figures/20_model_c_eval.png`.*
 
@@ -387,7 +385,7 @@ CQR 보정 후 80% 예측구간의 실제 포함률은 81.2%였습니다.
 
 같은 학습 모델과 같은 평가 기간의 예측을 사후 보정 전후로 비교했으므로, 아래 수치는 공정하게 비교할 수 있습니다.
 
-![구간별 모니터링 적용 전·후 비교](images/monitoring_performance_comparison.png)
+<img width="700" alt="monitoring_performance_comparison" src="https://github.com/user-attachments/assets/cc8813b1-c6c2-49a3-87cf-0f932536b5a5" />
 
 | 지표 | 감시 전 | 감시 후 | 해석 |
 |---|---:|---:|---|
@@ -438,7 +436,7 @@ CQR 보정 후 80% 예측구간의 실제 포함률은 81.2%였습니다.
 | S3 기온 +5°C | 2026-03-17 | 가상: S2의 예보 기온을 5°C 높임 | 0 | — |
 | S4 재생에너지 +30% | 2026-03-17 | 가상: S2의 태양광·풍력 예측을 30% 늘림 | 0 | — |
 
-![시나리오 대시보드](images/30_scenario_dashboard.png)
+<img width="700" alt="30_scenario_dashboard" src="https://github.com/user-attachments/assets/b3b6464a-f16f-4c64-98cb-a42e79c8560a" />
 
 *원본 실행 결과 `outputs/main/figures/30_scenario_dashboard.png`. 왼쪽 아래는 S1의 SMP 예측(초록 = 저가 확률 ≥ 0.25)과 차량별 SoC 궤적입니다.*
 
